@@ -13,7 +13,6 @@
             @else
                 <div class="logo-texto"><span class="col">Col</span><span class="beef">beef</span></div>
             @endif
-            <div class="empresa">COLBEEF SAS</div>
             <div class="titulo">{{ $titulo }}</div>
         </div>
     </div>
