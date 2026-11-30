@@ -107,7 +107,7 @@ class ImpresoraTest extends TestCase
         $this->delete(route('impresoras.destroy', $impresora))
             ->assertRedirect(route('impresoras.index'));
 
-        $this->assertDatabaseMissing('impresoras', ['id' => $impresora->id]);
+        $this->assertSoftDeleted('impresoras', ['id' => $impresora->id]);
     }
 
     public function test_printers_can_be_filtered_by_tipo(): void
