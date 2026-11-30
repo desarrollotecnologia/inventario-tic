@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FiltraActasPorDestinoYSerial;
 use Database\Factories\ActaEntregaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
 class ActaEntrega extends Model
 {
     /** @use HasFactory<ActaEntregaFactory> */
+    use FiltraActasPorDestinoYSerial;
+
     use HasFactory;
 
     protected $table = 'actas_entrega';

@@ -7,14 +7,26 @@ use App\Http\Requests\UpdateActaEntregaRequest;
 use App\Models\ActaEntrega;
 use App\Support\ActaInventarioCatalogo;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ActaEntregaController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filtros = [
+            'destino' => trim((string) $request->query('destino', '')),
+            'serial' => trim((string) $request->query('serial', '')),
+        ];
+
         return view('actas.entrega.index', [
-            'actas' => ActaEntrega::query()->latest('fecha')->latest('id')->paginate(15),
+            'filtros' => $filtros,
+            'actas' => ActaEntrega::query()
+                ->filtrar($filtros)
+                ->latest('fecha')
+                ->latest('id')
+                ->paginate(15)
+                ->withQueryString(),
         ]);
     }
 

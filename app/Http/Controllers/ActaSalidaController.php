@@ -7,14 +7,26 @@ use App\Http\Requests\UpdateActaSalidaRequest;
 use App\Models\ActaSalida;
 use App\Support\ActaInventarioCatalogo;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ActaSalidaController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filtros = [
+            'destino' => trim((string) $request->query('destino', '')),
+            'serial' => trim((string) $request->query('serial', '')),
+        ];
+
         return view('actas.salida.index', [
-            'actas' => ActaSalida::query()->latest('fecha')->latest('id')->paginate(15),
+            'filtros' => $filtros,
+            'actas' => ActaSalida::query()
+                ->filtrar($filtros)
+                ->latest('fecha')
+                ->latest('id')
+                ->paginate(15)
+                ->withQueryString(),
         ]);
     }
 

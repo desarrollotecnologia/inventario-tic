@@ -126,6 +126,78 @@ class ActasTest extends TestCase
             ->assertSee('PORTATIL');
     }
 
+    public function test_acta_de_entrega_se_filtra_por_destinatario(): void
+    {
+        ActaEntrega::factory()->create(['destino' => 'JUAN CARREÑO']);
+        ActaEntrega::factory()->create(['destino' => 'MARIA GOMEZ']);
+
+        $this->get(route('actas.entrega', ['destino' => 'carreño']))
+            ->assertOk()
+            ->assertSee('JUAN CARREÑO')
+            ->assertDontSee('MARIA GOMEZ');
+    }
+
+    public function test_acta_de_entrega_se_filtra_por_serial_de_cualquier_equipo(): void
+    {
+        ActaEntrega::factory()->create([
+            'destino' => 'PERSONA UNO',
+            'equipos' => [
+                ['cantidad' => 1, 'descripcion' => 'PORTATIL', 'marca' => 'DELL', 'modelo' => 'X', 'serial' => 'AAA111', 'observaciones' => null],
+                ['cantidad' => 1, 'descripcion' => 'MOUSE', 'marca' => 'HP', 'modelo' => 'Y', 'serial' => 'LOTE/2024-77', 'observaciones' => null],
+            ],
+        ]);
+        ActaEntrega::factory()->create([
+            'destino' => 'PERSONA DOS',
+            'equipos' => [
+                ['cantidad' => 1, 'descripcion' => 'PORTATIL', 'marca' => 'DELL', 'modelo' => 'X', 'serial' => 'BBB222', 'observaciones' => null],
+            ],
+        ]);
+
+        $this->get(route('actas.entrega', ['serial' => 'aaa111']))
+            ->assertOk()
+            ->assertSee('PERSONA UNO')
+            ->assertDontSee('PERSONA DOS');
+
+        $this->get(route('actas.entrega', ['serial' => 'LOTE/2024-77']))
+            ->assertOk()
+            ->assertSee('PERSONA UNO')
+            ->assertDontSee('PERSONA DOS');
+
+        $this->get(route('actas.entrega', ['serial' => 'NOEXISTE']))
+            ->assertOk()
+            ->assertSee('No hay actas que coincidan con la búsqueda.');
+    }
+
+    public function test_acta_de_salida_se_filtra_por_destino_y_serial(): void
+    {
+        ActaSalida::factory()->create([
+            'destino' => 'TALLER ALFA',
+            'equipos' => [
+                ['cantidad' => 1, 'descripcion' => 'PORTATIL', 'marca' => 'DELL', 'modelo' => 'X', 'serial' => 'SAL111', 'observaciones' => null],
+            ],
+        ]);
+        ActaSalida::factory()->create([
+            'destino' => 'TALLER BETA',
+            'equipos' => [
+                ['cantidad' => 1, 'descripcion' => 'PORTATIL', 'marca' => 'DELL', 'modelo' => 'X', 'serial' => 'SAL222', 'observaciones' => null],
+            ],
+        ]);
+
+        $this->get(route('actas.salida', ['destino' => 'taller alfa']))
+            ->assertOk()
+            ->assertSee('TALLER ALFA')
+            ->assertDontSee('TALLER BETA');
+
+        $this->get(route('actas.salida', ['serial' => 'sal222']))
+            ->assertOk()
+            ->assertSee('TALLER BETA')
+            ->assertDontSee('TALLER ALFA');
+
+        $this->get(route('actas.salida', ['serial' => 'NOEXISTE']))
+            ->assertOk()
+            ->assertSee('No hay actas que coincidan con la búsqueda.');
+    }
+
     public function test_validacion_exige_al_menos_un_equipo_en_salida(): void
     {
         $this->from(route('actas.salida.create'))
