@@ -17,12 +17,18 @@
                     @endif
                 </div>
                 <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ $submodule['description'] }}</p>
-                <span class="mt-6 inline-flex items-center text-sm font-semibold text-brand-green group-hover:text-brand-green-dark">
-                    Entrar
-                    <svg xmlns="http://www.w3.org/2000/svg" class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                </span>
+                <div class="mt-6 flex items-center justify-between gap-3">
+                    <span class="inline-flex items-center text-sm font-semibold text-brand-green group-hover:text-brand-green-dark">
+                        Entrar
+                        <svg xmlns="http://www.w3.org/2000/svg" class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </span>
+                    <span class="inline-flex items-baseline gap-1.5 rounded-full bg-brand-green-soft px-3 py-1 text-brand-green-dark" title="Equipos registrados">
+                        <span class="text-lg font-bold leading-none">{{ number_format($submodule['count'], 0, ',', '.') }}</span>
+                        <span class="text-xs font-medium">{{ $submodule['count'] === 1 ? 'registrado' : 'registrados' }}</span>
+                    </span>
+                </div>
             </a>
         @endforeach
     </div>
