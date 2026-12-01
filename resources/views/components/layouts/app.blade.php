@@ -39,5 +39,9 @@
 
             {{ $slot }}
         </div>
+
+        <footer class="border-t border-slate-200 bg-white px-3 py-4 text-center text-xs text-slate-500 sm:px-5 lg:px-8">
+            <span class="font-semibold"><span class="text-brand-green">Col</span><span class="text-brand-red">beef</span>®</span> 2026 - Desarrollado por <span class="font-bold text-slate-700">Juan Carreño</span> - Auxiliar Tic
+        </footer>
     </body>
 </html>
