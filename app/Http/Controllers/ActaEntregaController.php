@@ -83,13 +83,18 @@ class ActaEntregaController extends Controller
             ->with('status', 'Acta de entrega actualizada.');
     }
 
-    public function formato(ActaEntrega $actaEntrega): View
+    /**
+     * Muestra el formato imprimible. Con `?preview=1` oculta la barra de herramientas
+     * para usarlo dentro del diálogo Ver del listado.
+     */
+    public function formato(Request $request, ActaEntrega $actaEntrega): View
     {
         return view('actas.formato', [
             'acta' => $actaEntrega,
             'titulo' => 'ACTA DE ENTREGA',
             'volver' => route('actas.entrega'),
             'editar' => route('actas.entrega.edit', $actaEntrega),
+            'preview' => $request->boolean('preview'),
         ]);
     }
 }

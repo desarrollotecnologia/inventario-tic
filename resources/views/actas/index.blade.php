@@ -1,4 +1,6 @@
 <x-layouts.app title="Actas">
+    <a href="{{ route('home') }}" class="text-sm font-medium text-brand-green hover:text-brand-green-dark">← Volver al inicio</a>
+
     <x-portada-modulo
         title="Actas"
         subtitle="Selecciona el tipo de acta que vas a gestionar."

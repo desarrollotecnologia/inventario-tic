@@ -13,10 +13,14 @@ Nuevo módulo **Actas** en la portada y en la navegación (móvil y lateral), co
 
 Ambos generan un **formato imprimible con dos copias** en la misma hoja (vista de navegador → Imprimir / PDF).
 
-### Commit de referencia
+En cada listado hay **Búsqueda rápida** (destino y serial) y las acciones **Ver | Imprimir | Editar**. **Ver** abre una previsualización del formato tal como se imprime o se guarda en PDF.
 
-- Hash: `b0c7cfd`
-- Mensaje: *Agregar módulo Actas de entrega y salida con formato imprimible.*
+### Commits de referencia
+
+- `b0c7cfd` — *Agregar módulo Actas de entrega y salida con formato imprimible.*
+- `337ef88` — *Agregar filtros por destino y serial en actas de entrega y salida.*
+- `bfb1f76` — *Agregar pie de página con derechos de autor en el layout principal.*
+- Esta actualización agrega **Volver al inicio**, la acción **Ver** y la documentación del flujo.
 
 ---
 
@@ -29,11 +33,13 @@ Ambos generan un **formato imprimible con dos copias** en la misma hoja (vista d
 | PHP | `^8.3` (proyecto en 8.4) |
 | Composer | dependencias Laravel 13 |
 | Node.js + npm | para Vite / Tailwind |
-| Base de datos | la misma del proyecto (MySQL/SQLite según `.env`) |
+| Base de datos | la misma del proyecto (PostgreSQL en producción; SQLite en pruebas) |
 
 No se agregaron paquetes Composer/npm nuevos para Actas. La impresión usa la vista HTML del navegador (`window.print()`), no DomPDF/Chromium.
 
-### Migraciones nuevas (obligatorias)
+Las actualizaciones de filtros, **Ver** y **Volver al inicio** no crean tablas ni columnas nuevas. Si el módulo Actas ya está migrado, no hace falta una migración extra.
+
+### Migraciones nuevas (obligatorias al instalar Actas por primera vez)
 
 Tras el pull hay que ejecutar migraciones. Crean:
 
@@ -50,7 +56,7 @@ Campos principales (ambas tablas):
 
 ### Assets frontend (obligatorio si no usas `npm run dev`)
 
-El autocompletado de inventario vive en `resources/js/app.js`. Hay que regenerar assets:
+El autocompletado de inventario y la previsualización **Ver** viven en `resources/js/app.js`. Hay que regenerar assets:
 
 ```bash
 npm install
@@ -78,11 +84,16 @@ php artisan optimize:clear
 
 Luego reinicia o recarga el servidor (`php artisan serve` / Laragon / Cloud).
 
+`composer install` y `php artisan migrate` solo son necesarios si el entorno aún no tiene las dependencias o las tablas de Actas. **`npm run build` sí es obligatorio** en este pull, porque cambió `resources/js/app.js` (previsualización **Ver**).
+
 Verificación rápida:
 
 1. Abrir `/` → debe verse la tarjeta **Actas**.
-2. Entrar a Actas → **Acta de Entrega** y **Acta de Salida**.
-3. Crear un acta de prueba → debe abrir el formato con dos copias e **Imprimir / PDF**.
+2. En Actas, Relación Inventario, Traslados y Baja de Equipos → **← Volver al inicio**.
+3. En Acta de Entrega o Acta de Salida → buscar por destino y por serial.
+4. En la lista → **Ver** debe abrir la previsualización del formato con dos copias.
+5. **Imprimir** debe abrir el formato completo con **Imprimir / PDF**.
+6. Crear un acta de prueba → debe abrir el formato con dos copias e **Imprimir / PDF**.
 
 Pruebas automatizadas:
 
@@ -96,15 +107,43 @@ php artisan test --compact tests/Feature/ActasTest.php
 
 ```text
 Inicio / Nav → Actas
+    ├─ ← Volver al inicio
     ├─ Acta de Entrega
+    │     ├─ Búsqueda rápida (entregado a / serial)
     │     ├─ Lista de actas
+    │     ├─ Ver → previsualización del formato
+    │     ├─ Imprimir → formato completo
     │     ├─ Nueva / Editar
     │     └─ Formato imprimible (2 copias)
     └─ Acta de Salida
+          ├─ Búsqueda rápida (destino / serial)
           ├─ Lista de actas
+          ├─ Ver → previsualización del formato
+          ├─ Imprimir → formato completo
           ├─ Nueva / Editar
           └─ Formato imprimible (2 copias)
 ```
+
+### Búsqueda en el listado
+
+En **Acta de Entrega** y **Acta de Salida** hay un bloque **Búsqueda rápida**:
+
+- **Destino / Entregado a:** coincide con el campo `destino` (sin distinguir mayúsculas).
+- **Serial:** busca en el JSON `equipos` de cada acta; aparece si cualquiera de sus equipos tiene ese serial.
+- Los dos filtros se pueden combinar. **Limpiar** los quita. La paginación conserva el filtro.
+- Bajo la cantidad de equipos se muestran los seriales de cada acta.
+
+Implementación: `App\Models\Concerns\FiltraActasPorDestinoYSerial`. En PostgreSQL el serial se busca con `equipos::text ILIKE`; en SQLite/MySQL con `LIKE`.
+
+### Ver, imprimir y editar
+
+| Acción | Qué hace |
+|--------|----------|
+| **Ver** | Abre un diálogo con iframe del formato (`?preview=1`). Muestra las dos copias sin la barra de herramientas. Desde ahí se puede **Imprimir / PDF** o **Cerrar**. Si JavaScript no carga, **Ver** abre el formato en modo previsualización. |
+| **Imprimir** | Abre `/actas/{entrega\|salida}/{id}/formato` con Volver, Editar e Imprimir / PDF. |
+| **Editar** | Abre el formulario para actualizar el acta. |
+
+La previsualización usa `resources/views/actas/partials/previsualizacion.blade.php` y el manejador de `data-previsualizar-acta` en `resources/js/app.js`.
 
 ### Cómo llenar el formulario
 
@@ -154,8 +193,11 @@ Implementación: `App\Support\ActaInventarioCatalogo`.
 | Reglas | `App\Support\ActaEquiposRules` |
 | Formulario compartido | `resources/views/actas/partials/formulario.blade.php` |
 | Impresión | `resources/views/actas/formato.blade.php` + `partials/documento.blade.php` |
-| JS | `resources/js/app.js` (sync firmas + dropdown inventario) |
+| Previsualización | `resources/views/actas/partials/previsualizacion.blade.php` |
+| Filtros | `app/Models/Concerns/FiltraActasPorDestinoYSerial.php` |
+| JS | `resources/js/app.js` (sync firmas, dropdown inventario, diálogo **Ver**) |
 | Nav / home | `modules-nav.blade.php`, `HomeController`, `home.blade.php` |
+| Volver al inicio | `actas/index`, `relacion/index`, `traslados/index`, `bajas/index` |
 | Tests | `tests/Feature/ActasTest.php` |
 
 ### Sincronización de campos (servidor + UI)
@@ -184,11 +226,21 @@ La UI refleja lo mismo con campos de solo lectura.
 
 ## Archivos tocados en el cambio
 
+Instalación original del módulo:
+
 - Controladores, modelos, factories, form requests y migraciones de Actas  
 - `app/Support/ActaEquiposRules.php`, `ActaInventarioCatalogo.php`  
 - Vistas bajo `resources/views/actas/`  
 - `resources/js/app.js`, `routes/web.php`  
 - Navegación y tarjeta en home  
 - `tests/Feature/ActasTest.php`
+
+Actualización de listados (filtros, **Ver**, **Volver al inicio**):
+
+- `ActaEntregaController`, `ActaSalidaController` (`preview` en el formato)
+- `app/Models/Concerns/FiltraActasPorDestinoYSerial.php`
+- Índices de entrega y salida, `formato.blade.php`, `partials/previsualizacion.blade.php`
+- `resources/views/actas/index.blade.php`, `relacion/index.blade.php`, `traslados/index.blade.php`, `bajas/index.blade.php`
+- `resources/js/app.js`, `tests/Feature/ActasTest.php`, `docs/ACTAS.md`
 
 No modifica tablas de inventario existentes; solo **lee** activos para el autocompletado y **escribe** en `actas_entrega` / `actas_salida`.

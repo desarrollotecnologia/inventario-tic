@@ -83,13 +83,18 @@ class ActaSalidaController extends Controller
             ->with('status', 'Acta de salida actualizada.');
     }
 
-    public function formato(ActaSalida $actaSalida): View
+    /**
+     * Muestra el formato imprimible. Con `?preview=1` oculta la barra de herramientas
+     * para usarlo dentro del diálogo Ver del listado.
+     */
+    public function formato(Request $request, ActaSalida $actaSalida): View
     {
         return view('actas.formato', [
             'acta' => $actaSalida,
             'titulo' => 'ACTA DE SALIDA',
             'volver' => route('actas.salida'),
             'editar' => route('actas.salida.edit', $actaSalida),
+            'preview' => $request->boolean('preview'),
         ]);
     }
 }

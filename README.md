@@ -7,7 +7,7 @@ Aplicación Laravel para gestionar inventario de sistemas, traslados, bajas y ac
 - PHP `^8.3` (recomendado 8.4)
 - Composer
 - Node.js + npm
-- Base de datos configurada en `.env` (MySQL/SQLite)
+- Base de datos configurada en `.env` (PostgreSQL en producción; SQLite en pruebas)
 
 Dependencias PHP relevantes: Laravel 13, DomPDF, PhpSpreadsheet.
 
@@ -25,14 +25,17 @@ php artisan optimize:clear
 
 Si usas cola o caché de configuración en producción, reinicia workers y vuelve a cachear según tu despliegue.
 
-### Cambios recientes: módulo Actas
+### Cambios recientes
 
-El pull que incluye el commit de Actas agrega:
+El pull actual agrega o actualiza:
 
-- Módulo **Actas** (Entrega y Salida) en portada y navegación
-- Formularios con autocompletado desde el inventario
-- Formato imprimible a **doble copia**
-- Tablas nuevas: `actas_entrega`, `actas_salida`
+- **Volver al inicio** en Actas, Relación Inventario, Traslados y Baja de Equipos
+- En Actas: búsqueda por destino y serial, y acción **Ver** con previsualización del formato (como se imprime o se guarda en PDF)
+- Pie de página: Colbeef® 2026 — Desarrollado por **Juan Carreño** — Auxiliar Tic
+
+El módulo **Actas** (Entrega y Salida) sigue incluyendo formularios con autocompletado, formato a **doble copia** y las tablas `actas_entrega` / `actas_salida`.
+
+Después de este pull ejecuta **`npm run build`** (cambió `resources/js/app.js`). No hay migraciones nuevas si Actas ya estaba instalado.
 
 Documentación completa del flujo, requisitos y archivos:
 

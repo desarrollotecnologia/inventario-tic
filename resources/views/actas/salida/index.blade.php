@@ -93,7 +93,13 @@
                                         {{ count($acta->equipos ?? []) }}
                                         <span class="block text-xs text-slate-400">{{ collect($acta->equipos ?? [])->pluck('serial')->filter()->map(fn ($serial) => \Illuminate\Support\Str::limit(str_replace("\n", ' | ', $serial), 40))->implode(', ') }}</span>
                                     </td>
-                                    <td class="px-4 py-3 text-right">
+                                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                                        <a
+                                            href="{{ route('actas.salida.formato', ['actaSalida' => $acta, 'preview' => 1]) }}"
+                                            data-previsualizar-acta
+                                            class="font-semibold text-slate-700 hover:text-slate-900"
+                                        >Ver</a>
+                                        <span class="mx-1 text-slate-300">|</span>
                                         <a href="{{ route('actas.salida.formato', $acta) }}" class="font-semibold text-brand-green hover:text-brand-green-dark">Imprimir</a>
                                         <span class="mx-1 text-slate-300">|</span>
                                         <a href="{{ route('actas.salida.edit', $acta) }}" class="font-semibold text-slate-600 hover:text-slate-900">Editar</a>
@@ -109,4 +115,6 @@
             @endif
         </div>
     </section>
+
+    @include('actas.partials.previsualizacion')
 </x-layouts.app>

@@ -126,6 +126,40 @@ class ActasTest extends TestCase
             ->assertSee('PORTATIL');
     }
 
+    public function test_listado_de_entrega_permite_ver_la_previsualizacion_del_formato(): void
+    {
+        $acta = ActaEntrega::factory()->create(['destino' => 'AREA SISTEMAS']);
+
+        $this->get(route('actas.entrega'))
+            ->assertOk()
+            ->assertSee('Ver')
+            ->assertSee('Previsualización del acta')
+            ->assertSee(route('actas.entrega.formato', ['actaEntrega' => $acta, 'preview' => 1]), false);
+
+        $this->get(route('actas.entrega.formato', ['actaEntrega' => $acta, 'preview' => 1]))
+            ->assertOk()
+            ->assertSee('ACTA DE ENTREGA')
+            ->assertSee('AREA SISTEMAS')
+            ->assertDontSee('Imprimir / PDF');
+    }
+
+    public function test_listado_de_salida_permite_ver_la_previsualizacion_del_formato(): void
+    {
+        $acta = ActaSalida::factory()->create(['destino' => 'LINEA DATASCAN']);
+
+        $this->get(route('actas.salida'))
+            ->assertOk()
+            ->assertSee('Ver')
+            ->assertSee('Previsualización del acta')
+            ->assertSee(route('actas.salida.formato', ['actaSalida' => $acta, 'preview' => 1]), false);
+
+        $this->get(route('actas.salida.formato', ['actaSalida' => $acta, 'preview' => 1]))
+            ->assertOk()
+            ->assertSee('ACTA DE SALIDA')
+            ->assertSee('LINEA DATASCAN')
+            ->assertDontSee('Imprimir / PDF');
+    }
+
     public function test_acta_de_entrega_se_filtra_por_destinatario(): void
     {
         ActaEntrega::factory()->create(['destino' => 'JUAN CARREÑO']);

@@ -913,6 +913,34 @@ if (
     actualizar();
 }
 
+// Listado de actas: Ver abre el formato en un iframe (?preview=1) dentro del diálogo.
+const dialogoPrevisualizacionActa = document.getElementById('modal-previsualizar-acta');
+const marcoPrevisualizacionActa = document.querySelector('[data-previsualizacion-acta]');
+
+document.querySelectorAll('[data-previsualizar-acta]').forEach((enlace) => {
+    enlace.addEventListener('click', (event) => {
+        if (! (enlace instanceof HTMLAnchorElement) || ! (dialogoPrevisualizacionActa instanceof HTMLDialogElement) || ! (marcoPrevisualizacionActa instanceof HTMLIFrameElement)) {
+            return;
+        }
+
+        event.preventDefault();
+        marcoPrevisualizacionActa.src = enlace.href;
+        dialogoPrevisualizacionActa.showModal();
+    });
+});
+
+dialogoPrevisualizacionActa?.addEventListener('close', () => {
+    if (marcoPrevisualizacionActa instanceof HTMLIFrameElement) {
+        marcoPrevisualizacionActa.removeAttribute('src');
+    }
+});
+
+document.querySelector('[data-imprimir-previsualizacion]')?.addEventListener('click', () => {
+    if (marcoPrevisualizacionActa instanceof HTMLIFrameElement) {
+        marcoPrevisualizacionActa.contentWindow?.print();
+    }
+});
+
 const abrirDialogos = document.querySelector('[data-abrir-dialogos]');
 
 if (abrirDialogos instanceof HTMLElement) {

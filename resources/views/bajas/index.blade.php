@@ -1,4 +1,6 @@
 <x-layouts.app title="Baja de Equipos">
+    <a href="{{ route('home') }}" class="text-sm font-medium text-brand-green hover:text-brand-green-dark">← Volver al inicio</a>
+
     <x-portada-modulo
         title="Baja de Equipos"
         subtitle="Completa el acta ítem por ítem. En verde quedan listas para enviar; al pulsar Enviar bajas pasan al historial."

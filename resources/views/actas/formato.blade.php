@@ -70,13 +70,16 @@
     </style>
 </head>
 <body>
-    <div class="toolbar">
-        <div style="display:flex;gap:0.5rem;">
-            <a class="volver" href="{{ $volver }}">← Volver</a>
-            <a class="editar" href="{{ $editar }}">Editar</a>
+    {{-- En modo preview (?preview=1) se oculta la barra para que el iframe de Ver muestre solo el documento. --}}
+    @unless ($preview ?? false)
+        <div class="toolbar">
+            <div style="display:flex;gap:0.5rem;">
+                <a class="volver" href="{{ $volver }}">← Volver</a>
+                <a class="editar" href="{{ $editar }}">Editar</a>
+            </div>
+            <button class="imprimir" type="button" onclick="window.print()">Imprimir / PDF</button>
         </div>
-        <button class="imprimir" type="button" onclick="window.print()">Imprimir / PDF</button>
-    </div>
+    @endunless
 
     <article class="hoja">
         @include('actas.partials.documento', ['acta' => $acta, 'titulo' => $titulo])
